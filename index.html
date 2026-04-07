@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liger Corporation</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;
+  --gold2:#E8C96A;
+  --gold3:#F5E6A3;
+  --bg:#05080F;
+  --card:#080D1A;
+  --card2:#0B1120;
+  --border:rgba(201,168,76,.15);
+  --border2:rgba(201,168,76,.3);
+  --text:#D4C5A0;
+  --muted:#4A5568;
+}
+html{scroll-behavior:smooth}
+body{font-family:Poppins;background:var(--bg);color:white;overflow-x:hidden;min-height:100vh}
+
+/* CANVAS */
+#cvs{position:fixed;inset:0;pointer-events:none;z-index:0}
+
+/* GRAIN OVERLAY */
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:1;opacity:.4;
+}
+
+/* AMBIENT ORBS */
+.orb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0;animation:orbPulse 10s ease-in-out infinite}
+@keyframes orbPulse{0%,100%{transform:scale(1) translate(0,0);opacity:.6}50%{transform:scale(1.15) translate(10px,-15px);opacity:1}}
+
+/* HEADER */
+header{
+  position:relative;z-index:10;text-align:center;
+  padding:48px 20px 28px;
+  background:linear-gradient(180deg,rgba(5,8,15,1) 0%,rgba(5,8,15,.6) 80%,transparent 100%);
+}
+.crown{
+  font-size:11px;letter-spacing:8px;text-transform:uppercase;
+  color:var(--gold);opacity:.6;margin-bottom:12px;
+  animation:fadeUp .8s ease both;
+}
+.logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(28px,6vw,48px);font-weight:300;
+  letter-spacing:6px;text-transform:uppercase;
+  background:linear-gradient(135deg,var(--gold) 0%,var(--gold3) 50%,var(--gold) 100%);
+  background-size:300% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:shimmerGold 4s linear infinite, fadeUp .8s .1s ease both;
+  line-height:1.1;
+}
+@keyframes shimmerGold{to{background-position:300% center}}
+.tagline{
+  font-size:10px;letter-spacing:5px;text-transform:uppercase;
+  color:var(--muted);margin-top:8px;
+  animation:fadeUp .8s .2s ease both;
+}
+.ornament{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  margin:16px auto 0;animation:fadeUp .8s .3s ease both;
+}
+.ornament-line{width:50px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));opacity:.4}
+.ornament-line.right{transform:scaleX(-1)}
+.ornament-diamond{
+  width:6px;height:6px;background:var(--gold);
+  transform:rotate(45deg);opacity:.7;
+  animation:diamondPulse 2s ease-in-out infinite;
+}
+@keyframes diamondPulse{0%,100%{box-shadow:0 0 0 0 rgba(201,168,76,.5)}50%{box-shadow:0 0 0 6px rgba(201,168,76,0)}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ADMIN BTN */
+.admin-btn{
+  position:fixed;top:18px;right:18px;z-index:200;
+  background:rgba(201,168,76,.08);
+  border:1px solid var(--border2);
+  color:var(--gold2);
+  padding:8px 18px;font-size:10px;font-family:Poppins;font-weight:500;
+  border-radius:2px;cursor:pointer;letter-spacing:2px;text-transform:uppercase;
+  transition:all .4s;backdrop-filter:blur(12px);
+  animation:fadeUp .8s .5s ease both;
+}
+.admin-btn:hover{
+  background:var(--gold);color:#000;
+  box-shadow:0 0 30px rgba(201,168,76,.3),0 0 60px rgba(201,168,76,.1);
+  transform:translateY(-1px);
+}
+
+/* SEARCH */
+.search-wrap{
+  display:flex;justify-content:center;
+  padding:8px 20px 20px;position:relative;z-index:10;
+  animation:fadeUp .8s .4s ease both;
+}
+.search-bar{
+  display:flex;align-items:center;
+  background:rgba(8,13,26,.9);
+  border:1px solid var(--border);
+  border-top:1px solid rgba(201,168,76,.25);
+  border-radius:2px;
+  padding:11px 20px;width:100%;max-width:480px;gap:12px;
+  transition:all .5s;backdrop-filter:blur(16px);
+  position:relative;overflow:hidden;
+}
+.search-bar::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(201,168,76,.03),transparent);
+  transform:translateX(-100%);transition:transform .8s;
+}
+.search-bar:focus-within::before{transform:translateX(100%)}
+.search-bar:focus-within{
+  border-color:var(--border2);
+  box-shadow:0 0 0 1px rgba(201,168,76,.1),0 8px 40px rgba(0,0,0,.6),0 0 40px rgba(201,168,76,.06);
+}
+.search-bar input{
+  background:none;border:none;outline:none;
+  color:var(--text);font-family:Poppins;font-size:12px;width:100%;letter-spacing:.5px;
+}
+.search-bar input::placeholder{color:#2a3545}
+.s-icon{flex-shrink:0;transition:all .4s}
+.search-bar:focus-within .s-icon{opacity:1!important;transform:scale(1.1)}
+
+/* CAT HEADING */
+.cat-section{position:relative;z-index:10;margin-bottom:8px}
+.cat-heading{
+  display:flex;align-items:center;gap:16px;
+  padding:16px 20px 8px;
+  font-size:10px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--gold);font-weight:500;
+}
+.cat-heading-line{flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent);opacity:.5}
+.cat-heading-actions{display:flex;gap:6px}
+.cat-edit-btn,.cat-del-btn{
+  font-size:9px;padding:3px 8px;border:none;border-radius:2px;
+  cursor:pointer;font-family:Poppins;letter-spacing:.5px;transition:all .3s;
+}
+.cat-edit-btn{background:rgba(201,168,76,.1);color:var(--gold);border:1px solid var(--border)}
+.cat-edit-btn:hover{background:rgba(201,168,76,.2)}
+.cat-del-btn{background:rgba(239,68,68,.08);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.cat-del-btn:hover{background:rgba(239,68,68,.2)}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:16px;padding:0 16px 24px;
+  position:relative;z-index:10;
+}
+
+/* CARDS */
+.card{
+  background:var(--card);
+  padding:0;border-radius:4px;font-size:12px;
+  border:1px solid rgba(255,255,255,.04);
+  border-top:1px solid rgba(201,168,76,.1);
+  position:relative;overflow:hidden;
+  transform:translateY(24px);opacity:0;
+  animation:cardRise .6s cubic-bezier(.22,.68,0,1.2) forwards;
+  transition:transform .5s cubic-bezier(.22,.68,0,1.2), box-shadow .5s, border-color .5s;
+  cursor:default;
+}
+@keyframes cardRise{to{transform:translateY(0);opacity:1}}
+.card::after{
+  content:'';
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(201,168,76,.05) 0%,transparent 50%);
+  opacity:0;transition:opacity .5s;pointer-events:none;border-radius:4px;
+}
+.card:hover{
+  transform:translateY(-8px);
+  box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 0 1px rgba(201,168,76,.2),0 0 40px rgba(201,168,76,.06);
+  border-color:rgba(201,168,76,.2);border-top-color:rgba(201,168,76,.5);
+}
+.card:hover::after{opacity:1}
+
+.card-img-wrap{position:relative;overflow:hidden;aspect-ratio:4/3}
+.card img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .7s cubic-bezier(.22,.68,0,1.2), filter .7s;
+  filter:brightness(.8) saturate(.9);display:block;
+}
+.card:hover img{transform:scale(1.1);filter:brightness(.95) saturate(1.1)}
+.card-shimmer{
+  position:absolute;inset:0;
+  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.07) 50%,transparent 60%);
+  transform:translateX(-100%);transition:transform .7s;
+}
+.card:hover .card-shimmer{transform:translateX(100%)}
+.card-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(0deg,rgba(5,8,15,.9) 0%,rgba(5,8,15,.2) 60%,transparent 100%);
+  pointer-events:none;
+}
+
+.card-body{padding:10px 11px 12px}
+.card-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:14px;font-weight:600;line-height:1.3;
+  color:#EDE0C4;margin-bottom:2px;letter-spacing:.3px;
+}
+.card-price{
+  font-size:10px;color:var(--gold);letter-spacing:1px;
+  margin-bottom:8px;font-weight:500;
+}
+.order-btn{
+  background:transparent;
+  border:1px solid var(--border2);
+  color:var(--gold2);
+  padding:6px 10px;font-size:10px;font-family:Poppins;font-weight:500;
+  border-radius:2px;cursor:pointer;width:100%;
+  transition:all .4s;position:relative;overflow:hidden;
+  letter-spacing:1.5px;text-transform:uppercase;
+}
+.order-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,var(--gold),var(--gold2));
+  transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.22,.68,0,1.2);
+}
+.order-btn span{position:relative;z-index:1;transition:color .4s}
+.order-btn:hover::before{transform:scaleX(1)}
+.order-btn:hover span{color:#000}
+.order-btn:hover{box-shadow:0 4px 24px rgba(201,168,76,.3)}
+
+.admin-card-actions{display:flex;gap:6px;margin-top:6px}
+.edit-btn{
+  flex:1;background:rgba(201,168,76,.08);border:1px solid var(--border);
+  color:var(--gold2);padding:5px;font-size:9px;font-family:Poppins;
+  border-radius:2px;cursor:pointer;letter-spacing:.5px;text-transform:uppercase;
+  transition:all .3s;
+}
+.edit-btn:hover{background:rgba(201,168,76,.2);border-color:var(--gold)}
+.del-btn{
+  flex:1;background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);
+  color:#f87171;padding:5px;font-size:9px;font-family:Poppins;
+  border-radius:2px;cursor:pointer;letter-spacing:.5px;text-transform:uppercase;
+  transition:all .3s;
+}
+.del-btn:hover{background:rgba(239,68,68,.2);border-color:#f87171}
+
+/* NO RESULTS */
+.no-results{
+  text-align:center;padding:80px 20px;
+  position:relative;z-index:10;
+  animation:cardRise .5s ease forwards;
+}
+.no-results-icon{
+  font-size:36px;display:block;margin-bottom:16px;
+  animation:floatIcon 2s ease-in-out infinite;
+}
+@keyframes floatIcon{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.no-results p{color:var(--muted);font-size:13px;letter-spacing:.5px}
+
+/* ADMIN PANEL */
+.admin-panel{
+  position:fixed;right:-340px;top:0;width:320px;height:100%;
+  background:rgba(5,8,15,.98);
+  border-left:1px solid var(--border);
+  transition:right .5s cubic-bezier(.22,.68,0,1.2);
+  z-index:300;overflow-y:auto;
+  backdrop-filter:blur(24px);
+}
+.admin-panel.open{right:0;box-shadow:-30px 0 80px rgba(0,0,0,.8)}
+.admin-inner{padding:28px 22px}
+.admin-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--gold);font-weight:400;margin-bottom:24px;
+  border-bottom:1px solid var(--border);padding-bottom:14px;
+}
+.a-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;display:block}
+.a-input{
+  width:100%;padding:9px 12px;margin-bottom:10px;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:2px;font-family:Poppins;font-size:12px;
+  background:rgba(255,255,255,.04);color:white;
+  transition:all .3s;outline:none;
+}
+.a-input:focus{border-color:var(--gold2);background:rgba(201,168,76,.05)}
+.a-input::placeholder{color:#2a3545}
+.a-select{appearance:none}
+.a-section{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.a-section-title{
+  font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.a-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.a-btn{
+  width:100%;padding:9px;font-size:10px;font-family:Poppins;font-weight:500;
+  border-radius:2px;cursor:pointer;letter-spacing:2px;text-transform:uppercase;
+  transition:all .4s;border:1px solid var(--border2);
+  background:transparent;color:var(--gold2);margin-bottom:8px;
+  position:relative;overflow:hidden;
+}
+.a-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,var(--gold),var(--gold2));
+  transform:scaleX(0);transform-origin:left;transition:transform .4s;
+}
+.a-btn span{position:relative;z-index:1;transition:color .4s}
+.a-btn:hover::before{transform:scaleX(1)}
+.a-btn:hover span{color:#000}
+.a-btn.danger{border-color:rgba(239,68,68,.3);color:#f87171}
+.a-btn.danger::before{background:linear-gradient(90deg,#ef4444,#f87171)}
+.a-btn.danger:hover span{color:white}
+
+/* CATEGORY MANAGER */
+.cat-list{margin-top:10px}
+.cat-item{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;border:1px solid var(--border);border-radius:2px;
+  margin-bottom:6px;background:rgba(255,255,255,.02);
+  transition:all .3s;
+}
+.cat-item:hover{border-color:var(--border2);background:rgba(201,168,76,.04)}
+.cat-item-name{flex:1;font-size:12px;color:var(--text);letter-spacing:.3px}
+.cat-item-edit{
+  background:none;border:1px solid var(--border);color:var(--gold);
+  font-size:9px;padding:3px 8px;border-radius:2px;cursor:pointer;font-family:Poppins;
+  transition:all .3s;letter-spacing:.5px;
+}
+.cat-item-edit:hover{background:rgba(201,168,76,.15)}
+.cat-item-del{
+  background:none;border:1px solid rgba(239,68,68,.2);color:#f87171;
+  font-size:9px;padding:3px 8px;border-radius:2px;cursor:pointer;font-family:Poppins;
+  transition:all .3s;
+}
+.cat-item-del:hover{background:rgba(239,68,68,.15)}
+
+/* MODAL */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,0);
+  z-index:400;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;transition:background .4s;backdrop-filter:blur(0px);
+}
+.modal-bg.show{background:rgba(0,0,0,.8);pointer-events:all;backdrop-filter:blur(8px)}
+.modal{
+  background:rgba(5,8,15,.98);border:1px solid var(--border);border-top:1px solid var(--border2);
+  border-radius:4px;padding:28px;width:92%;max-width:380px;
+  transform:scale(.9) translateY(20px);opacity:0;
+  transition:all .4s cubic-bezier(.22,.68,0,1.2);
+}
+.modal-bg.show .modal{transform:scale(1) translateY(0);opacity:1}
+.modal-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;letter-spacing:2px;color:var(--gold2);
+  margin-bottom:18px;font-weight:400;
+}
+.modal-close{
+  position:absolute;top:14px;right:16px;
+  background:none;border:none;color:var(--muted);
+  font-size:18px;cursor:pointer;transition:color .3s;
+}
+.modal-close:hover{color:white}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:28px;left:50%;
+  transform:translateX(-50%) translateY(60px);
+  background:rgba(5,8,15,.97);
+  border:1px solid var(--border2);
+  color:var(--gold2);padding:10px 24px;
+  border-radius:2px;font-size:11px;letter-spacing:1px;
+  z-index:999;backdrop-filter:blur(16px);
+  transition:transform .5s cubic-bezier(.22,.68,0,1.2),opacity .5s;
+  opacity:0;pointer-events:none;
+  box-shadow:0 8px 32px rgba(0,0,0,.6),0 0 24px rgba(201,168,76,.1);
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(201,168,76,.2);border-radius:4px}
+
+/* CLOSE OVERLAY */
+.panel-overlay{
+  position:fixed;inset:0;z-index:250;display:none;
+}
+.panel-overlay.show{display:block}
+</style>
+</head>
+<body>
+
+<!-- Ambient -->
+<div class="orb" style="width:400px;height:400px;background:rgba(201,168,76,.035);top:-80px;left:-100px;animation-delay:0s"></div>
+<div class="orb" style="width:350px;height:350px;background:rgba(201,120,40,.025);top:40%;right:-100px;animation-delay:4s"></div>
+<div class="orb" style="width:280px;height:280px;background:rgba(201,168,76,.02);bottom:10%;left:20%;animation-delay:7s"></div>
+
+<canvas id="cvs"></canvas>
+
+<header>
+  <div class="crown">✦ &nbsp; Est. 2024 &nbsp; ✦</div>
+  <div class="logo">Liger Corporation</div>
+  <div class="tagline">Premium Digital Products</div>
+  <div class="ornament">
+    <div class="ornament-line"></div>
+    <div class="ornament-diamond"></div>
+    <div class="ornament-line right"></div>
+  </div>
+</header>
+
+<button class="admin-btn" onclick="togglePanel()">⬡ &nbsp;Admin</button>
+
+<div class="search-wrap">
+  <div class="search-bar">
+    <svg class="s-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <input type="text" id="searchInput" placeholder="Search the collection…" oninput="display()">
+  </div>
+</div>
+
+<div id="sections"></div>
+
+<!-- Panel overlay -->
+<div class="panel-overlay" id="panelOverlay" onclick="togglePanel()"></div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-inner">
+
+    <!-- LOGIN -->
+    <div id="loginBox">
+      <div class="admin-logo">Admin Access</div>
+      <span class="a-label">Email</span>
+      <input class="a-input" id="aUser" placeholder="your@email.com">
+      <span class="a-label">Password</span>
+      <input class="a-input" id="aPass" type="password" placeholder="••••••••">
+      <button class="a-btn" style="margin-top:6px" onclick="login()"><span>Enter</span></button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" style="display:none">
+      <div class="admin-logo">Dashboard</div>
+
+      <!-- Add Product -->
+      <div class="a-section">
+        <div class="a-section-title">Add Product</div>
+        <span class="a-label">Name</span>
+        <input class="a-input" id="pname" placeholder="Product name">
+        <span class="a-label">Price (LKR)</span>
+        <input class="a-input" id="pprice" placeholder="0.00">
+        <span class="a-label">Description</span>
+        <textarea class="a-input" id="pdesc" placeholder="Short description…" style="height:60px;resize:none"></textarea>
+        <span class="a-label">Image</span>
+        <input class="a-input" type="file" id="pimage" style="padding:6px">
+        <span class="a-label">Category</span>
+        <select class="a-input a-select" id="pcat"></select>
+        <button class="a-btn" style="margin-top:4px" onclick="addProduct()"><span>✦ Add Product</span></button>
+      </div>
+
+      <!-- Category Manager -->
+      <div class="a-section">
+        <div class="a-section-title">Categories</div>
+        <input class="a-input" id="newCatInput" placeholder="New category name…">
+        <button class="a-btn" onclick="addCategory()"><span>+ Add Category</span></button>
+        <div class="cat-list" id="catList"></div>
+      </div>
+
+      <!-- Logout -->
+      <button class="a-btn danger" onclick="logout()"><span>⬡ &nbsp;Logout</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PRODUCT MODAL -->
+<div class="modal-bg" id="editModal">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">Edit Product</div>
+    <span class="a-label">Name</span>
+    <input class="a-input" id="eName" placeholder="Product name">
+    <span class="a-label">Price (LKR)</span>
+    <input class="a-input" id="ePrice" placeholder="0.00">
+    <span class="a-label">Description</span>
+    <textarea class="a-input" id="eDesc" placeholder="Description…" style="height:60px;resize:none"></textarea>
+    <span class="a-label">Category</span>
+    <select class="a-input a-select" id="eCat"></select>
+    <span class="a-label">Replace Image (optional)</span>
+    <input class="a-input" type="file" id="eImage" style="padding:6px">
+    <button class="a-btn" style="margin-top:8px" onclick="saveEdit()"><span>✦ Save Changes</span></button>
+  </div>
+</div>
+
+<!-- EDIT CATEGORY MODAL -->
+<div class="modal-bg" id="catModal">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeCatModal()">✕</button>
+    <div class="modal-title">Rename Category</div>
+    <span class="a-label">Category Name</span>
+    <input class="a-input" id="catRenameInput" placeholder="New name…">
+    <button class="a-btn" style="margin-top:8px" onclick="saveCatRename()"><span>✦ Save</span></button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─── PARTICLES ─── */
+(()=>{
+  const c=document.getElementById('cvs'),ctx=c.getContext('2d');
+  let W,H,pts=[];
+  const resize=()=>{W=c.width=innerWidth;H=c.height=innerHeight};
+  resize();addEventListener('resize',resize);
+  for(let i=0;i<60;i++) pts.push({
+    x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    r:Math.random()*.8+.2,
+    vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,
+    a:Math.random()*.4+.05,
+    pulse:Math.random()*Math.PI*2
+  });
+  let t=0;
+  const draw=()=>{
+    ctx.clearRect(0,0,W,H);t+=.008;
+    pts.forEach(p=>{
+      p.pulse+=.015;
+      const a=p.a*(0.6+0.4*Math.sin(p.pulse));
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(201,168,76,${a})`;ctx.fill();
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+    });
+    for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<120){
+        ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);
+        ctx.strokeStyle=`rgba(201,168,76,${.04*(1-d/120)})`;ctx.lineWidth=.5;ctx.stroke();
+      }
+    }
+    requestAnimationFrame(draw);
+  };
+  draw();
+})();
+
+/* ─── STATE ─── */
+let products = [];
+
+async function loadProducts(){
+  const res = await fetch("products.json");
+  products = await res.json();
+  display();
+}
+
+let categories=JSON.parse(localStorage.getItem('categories'))||['ebooks','games','designs'];
+let isAdmin=false;
+let editIdx=-1,catEditIdx=-1;
+const IMGBB_API_KEY='c18138f2df46429f2d2153160e8a0c78';
+
+const save=()=>{localStorage.setItem('products',JSON.stringify(products))};
+const saveCats=()=>{localStorage.setItem('categories',JSON.stringify(categories))};
+
+/* ─── TOAST ─── */
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ─── PANEL ─── */
+function togglePanel(){
+  const p=document.getElementById('adminPanel');
+  const o=document.getElementById('panelOverlay');
+  const open=p.classList.toggle('open');
+  o.classList.toggle('show',open);
+}
+function closePanel(){
+  document.getElementById('adminPanel').classList.remove('open');
+  document.getElementById('panelOverlay').classList.remove('show');
+}
+
+/* ─── RENDER CAT SELECT ─── */
+function renderCatSelects(){
+  ['pcat','eCat'].forEach(id=>{
+    const s=document.getElementById(id);
+    if(!s)return;
+    const v=s.value;
+    s.innerHTML=categories.map(c=>`<option value="${c}">${c}</option>`).join('');
+    if(v)s.value=v;
+  });
+}
+
+/* ─── RENDER CAT LIST (admin panel) ─── */
+function renderCatList(){
+  renderCatSelects();
+  const el=document.getElementById('catList');
+  if(!el)return;
+  el.innerHTML=categories.map((c,i)=>`
+    <div class="cat-item">
+      <span class="cat-item-name">${c}</span>
+      <button class="cat-item-edit" onclick="openCatEdit(${i})">Edit</button>
+      <button class="cat-item-del" onclick="deleteCat(${i})">Del</button>
+    </div>
+  `).join('');
+}
+
+/* ─── DISPLAY ─── */
+function display(){
+  const q=(document.getElementById('searchInput')||{value:''}).value.toLowerCase().trim();
+  let html='',total=0;
+  categories.forEach(cat=>{
+    let items=products.filter(p=>p.category===cat);
+    if(q) items=items.filter(p=>
+      p.name.toLowerCase().includes(q)||
+      (p.desc&&p.desc.toLowerCase().includes(q))||
+      cat.toLowerCase().includes(q)
+    );
+    if(!items.length)return;
+    total+=items.length;
+    html+=`<div class="cat-section">
+      <div class="cat-heading">
+        <span>${cat}</span>
+        <div class="cat-heading-line"></div>
+      </div>
+      <div class="grid">`;
+    items.forEach((p,idx)=>{
+      const ri=products.indexOf(p);
+      html+=`
+      <div class="card" style="animation-delay:${idx*.08}s">
+        <div class="card-img-wrap">
+          <img src="${p.img}" loading="lazy" alt="${p.name}">
+          <div class="card-shimmer"></div>
+          <div class="card-overlay"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-name">${p.name}</div>
+          <div class="card-price">LKR ${p.price}</div>
+          <button class="order-btn" onclick="order('${p.name}')"><span>Order Now</span></button>
+          ${isAdmin?`<div class="admin-card-actions">
+            <button class="edit-btn" onclick="openEdit(${ri})">✎ Edit</button>
+            <button class="del-btn" onclick="deleteProduct(${ri})">✕ Del</button>
+          </div>`:''}
+        </div>
+      </div>`;
+    });
+    html+='</div></div>';
+  });
+  if(!total&&q) html=`<div class="no-results"><span class="no-results-icon">◈</span><p>No results for "${q}"</p></div>`;
+  document.getElementById('sections').innerHTML=html;
+}
+
+/* ─── ORDER ─── */
+function order(name){
+  toast('✦ Connecting to Telegram…');
+  setTimeout(()=>window.location.href='https://t.me/classicedits?text='+encodeURIComponent('Order: '+name),800);
+}
+
+/* ─── AUTH ─── */
+function login(){
+  const u=document.getElementById('aUser').value;
+  const p=document.getElementById('aPass').value;
+  if(u==='sadithas59@gmail.com'&&p==='binodi'){
+    isAdmin=true;
+    document.getElementById('loginBox').style.display='none';
+    document.getElementById('dashboard').style.display='block';
+    renderCatList();display();
+    toast('✦ Welcome, Administrator');
+  } else toast('✗ Invalid credentials');
+}
+function logout(){
+  isAdmin=false;
+  document.getElementById('loginBox').style.display='block';
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('aUser').value='';
+  document.getElementById('aPass').value='';
+  closePanel();display();toast('Logged out');
+}
+
+/* ─── CATEGORIES ─── */
+function addCategory(){
+  const v=document.getElementById('newCatInput').value.trim();
+  if(!v)return;
+  if(categories.includes(v)){toast('Category already exists');return;}
+  categories.push(v);saveCats();renderCatList();display();
+  document.getElementById('newCatInput').value='';
+  toast('✦ Category added');
+}
+function deleteCat(i){
+  const name=categories[i];
+  if(products.some(p=>p.category===name)){
+    toast('⚠ Move products out first');return;
+  }
+  categories.splice(i,1);saveCats();renderCatList();display();
+  toast('✓ Category deleted');
+}
+function openCatEdit(i){
+  catEditIdx=i;
+  document.getElementById('catRenameInput').value=categories[i];
+  document.getElementById('catModal').classList.add('show');
+}
+function closeCatModal(){
+  document.getElementById('catModal').classList.remove('show');catEditIdx=-1;
+}
+function saveCatRename(){
+  const v=document.getElementById('catRenameInput').value.trim();
+  if(!v||catEditIdx<0)return;
+  const old=categories[catEditIdx];
+  categories[catEditIdx]=v;
+  products.forEach(p=>{if(p.category===old)p.category=v});
+  save();saveCats();renderCatList();display();closeCatModal();
+  toast('✦ Category renamed');
+}
+
+/* ─── IMAGE UPLOAD ─── */
+async function uploadImage(file){
+  const fd=new FormData();fd.append('image',file);
+  const r=await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`,{method:'POST',body:fd});
+  const d=await r.json();return d.data.url;
+}
+
+/* ─── ADD PRODUCT ─── */
+async function addProduct(){
+  const name=document.getElementById('pname').value.trim();
+  const price=document.getElementById('pprice').value.trim();
+  const desc=document.getElementById('pdesc').value.trim();
+  const cat=document.getElementById('pcat').value;
+  const file=document.getElementById('pimage').files[0];
+  if(!name||!price){toast('⚠ Name and price required');return;}
+  if(!file){toast('⚠ Please upload an image');return;}
+  toast('⏳ Uploading…');
+  const url=await uploadImage(file);
+  products.push({name,price,desc,category:cat,img:url});
+  save();display();
+  document.getElementById('pname').value='';
+  document.getElementById('pprice').value='';
+  document.getElementById('pdesc').value='';
+  document.getElementById('pimage').value='';
+  toast('✦ Product added');
+}
+
+/* ─── EDIT PRODUCT ─── */
+function openEdit(i){
+  if(!isAdmin)return;
+  editIdx=i;
+  const p=products[i];
+  document.getElementById('eName').value=p.name;
+  document.getElementById('ePrice').value=p.price;
+  document.getElementById('eDesc').value=p.desc||'';
+  renderCatSelects();
+  document.getElementById('eCat').value=p.category;
+  document.getElementById('eImage').value='';
+  document.getElementById('editModal').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('editModal').classList.remove('show');editIdx=-1;
+}
+async function saveEdit(){
+  if(editIdx<0)return;
+  const name=document.getElementById('eName').value.trim();
+  const price=document.getElementById('ePrice').value.trim();
+  const desc=document.getElementById('eDesc').value.trim();
+  const cat=document.getElementById('eCat').value;
+  const file=document.getElementById('eImage').files[0];
+  if(!name||!price){toast('⚠ Name and price required');return;}
+  let img=products[editIdx].img;
+  if(file){toast('⏳ Uploading image…');img=await uploadImage(file);}
+  products[editIdx]={name,price,desc,category:cat,img};
+  save();display();closeModal();
+  toast('✦ Product updated');
+}
+
+/* ─── DELETE PRODUCT ─── */
+function deleteProduct(i){
+  if(!isAdmin)return;
+  products.splice(i,1);save();display();toast('✓ Product removed');
+}
+
+/* ─── INIT ─── */
+display();
+</script>
+</body>
+</html>

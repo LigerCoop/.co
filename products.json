@@ -1,0 +1,9 @@
+[
+  {
+    "name": "Sample Product",
+    "price": "1500",
+    "desc": "Demo item",
+    "category": "ebooks",
+    "img": "https://via.placeholder.com/300"
+  }
+]
